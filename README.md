@@ -4,8 +4,6 @@ How long do admitted patients really wait in A&E, and which 12-hour measure hide
 
 The data is synthetic. No real patients or hospitals are included.
 
-![Report](docs/report.png)
-
 ## Findings
 
 | Major A&E, April 2023 to March 2026 | As recorded | Corrected |
@@ -25,7 +23,7 @@ The data is synthetic. No real patients or hospitals are included.
 3. **Corrected departure.** If the patient reached a ward after the recorded departure, the ward arrival is used.
 4. **Monthly return.** A practice version of the monthly A&E return. A month is blocked if breaches exceed attendances, the total doesn't match the records, or there is no data. It is not a real submission.
 
-[Data dictionary](docs/data-dictionary.md) · [Excel report](waiting-times-report.xlsx)
+[Data dictionary](docs/data-dictionary.md)
 
 ## Checks
 

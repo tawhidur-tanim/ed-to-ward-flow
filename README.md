@@ -47,7 +47,7 @@ The data set comes with the true answers. Only the scripts in `tests/` use them.
 
 ## Run it
 
-You need Docker. The download is about 70 MB.
+The SQL runs on SQL Server 2019 and 2022. You need Docker. The download is about 70 MB.
 
 ```bash
 echo 'MSSQL_SA_PASSWORD=<a strong password>' > .env

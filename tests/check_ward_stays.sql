@@ -19,7 +19,8 @@ WHERE s.ward_name <> 'ED';   -- the answers don't count time in A&E as a ward st
 
 -- Count who was in a bed at each midnight and compare with the published census.
 WITH nights AS (
-    SELECT CAST(DATEADD(DAY, value, '2023-04-01') AS DATETIME2(0)) AS midnight FROM GENERATE_SERIES(0, 1095)
+    SELECT CAST(DATEADD(DAY, value, '2023-04-01') AS DATETIME2(0)) AS midnight
+    FROM (SELECT TOP (1096) ROW_NUMBER() OVER (ORDER BY object_id) - 1 AS value FROM sys.all_objects) s
 ),
 mine AS (
     SELECT n.midnight, s.ward_id, COUNT(*) AS beds

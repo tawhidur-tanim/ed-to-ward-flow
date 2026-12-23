@@ -1,31 +1,58 @@
 # From A&E to the ward
 
-How long do admitted patients really wait in A&E, and which 12-hour measure hides it? This rebuilds ward stays from hospital messages in SQL Server and uses them to correct A&E departure times.
+A&E records sometimes say a patient has left when they are still waiting for a bed. This project checks the A&E records against ward records in SQL Server, corrects the departure times and shows the difference in a Power BI report.
 
-The data is synthetic. No real patients or hospitals are included.
+The data is synthetic. There are no real patients or hospitals in it.
 
-## Findings
+![Power BI page comparing recorded and corrected A&E waits](docs/power-bi.jpg)
 
-| Major A&E, April 2023 to March 2026 | As recorded | Corrected |
-|---|---|---|
-| Left within four hours | 68.3% | 60.0% |
-| More than 12 hours from arrival | 668 | 1,505 |
-| More than 12 hours from the decision to admit | 334 | 829 |
+## What I found
 
-- **Many records were closed too early.** The departure time was filled in when the admission was typed, while the patient was still waiting for a bed.
-- **The choice of 12-hour measure matters.** Counting from arrival finds nearly twice as many long waits as counting from the decision to admit.
-- **Three assessment units hold most of the 12-hour waits for a bed.** AMU 1, AMU 2 and SAU have 86% of them, counting wards with 50 or more patients. The hour of the decision made no clear difference.
+As recorded, 68.3% of patients at the major A&E left within four hours. With the departure times corrected, it is 60.0%. Waits of more than 12 hours after the decision to admit go from 334 to 829. If the 12 hours are counted from arrival instead, the corrected number is 1,505.
+
+There was no clear difference between wards. AMU 1, AMU 2 and SAU take most of the admitted patients, and 11% to 12% of them waited more than 12 hours for a bed. The hour of the day made no clear difference either. January was the worst month in all three winters, when 18% to 22% waited that long.
 
 ## How it works
 
-1. **Ward stays.** 139,000 admission, transfer and discharge messages become one row per ward stay. Cancelled messages are removed, merged patient records are joined, and moves put right within five minutes are ignored.
-2. **Matching.** Each admitted patient is paired with the ward visit that started closest to the decision to admit. Each visit is used once.
-3. **Corrected departure.** If the patient reached a ward after the recorded departure, the ward arrival is used.
-4. **Monthly return.** A practice version of the monthly A&E return. A month is blocked if breaches exceed attendances, the total doesn't match the records, or there is no data. It is not a real submission.
+```mermaid
+flowchart LR
+    A["A&E records"] --> C[Match each admitted patient to a ward visit]
+    B["139,000 ward messages"] --> D[Ward stays]
+    D --> C
+    C --> E[Corrected departure times]
+    E --> F[Power BI report]
+    E --> G[Practice monthly return]
+```
 
-[Data dictionary](docs/data-dictionary.md)
+The ward system sends a message each time a patient is admitted, moved or discharged. The SQL turns 139,000 of these into one row for each stay on a ward. It removes cancelled messages, joins records that belong to the same patient, and ignores moves that were put right within five minutes.
 
-## Checks
+Each admitted patient is then matched to the ward visit that started closest to the decision to admit them, from an hour before to 48 hours after. If they reached the ward after their recorded A&E departure, the ward time is used instead.
+
+There is also a practice version of the monthly A&E return. A month is blocked if, for example, there are more waits over four hours than attendances, or the total doesn't match the records. Smaller problems only give a warning. It is not a real submission.
+
+### Tables
+
+```mermaid
+erDiagram
+    patient_record ||--o{ ward_stay : "patient_mrn"
+    patient_record ||--o{ ed_attendance : "patient_mrn"
+    ed_attendance |o--o{ ward_stay : "visit_number"
+```
+
+| Table | One row for each | Holds |
+|---|---|---|
+| `core.patient_record` | hospital number | The number the patient ended up with after any merged records |
+| `core.ward_stay` | stay on one ward | When the patient arrived and left |
+| `core.ed_attendance` | A&E visit | Arrival, decision to admit, recorded departure and corrected departure |
+| `report.monthly_return` | month and site | The practice return, and whether it is ready or blocked |
+
+The [data dictionary](docs/data-dictionary.md) explains the columns, message codes and measures.
+
+### Power BI model
+
+The report has two main tables. `A&E Waits` has a row for each month, once as recorded and once corrected, and `Bed Waits` has a row for each admitted patient who reached a ward. Both are linked to `Month`, and `A&E Waits` is also linked to `Version`, which separates the recorded figures from the corrected ones.
+
+## How I checked it
 
 The data set comes with the true answers. Only the scripts in `tests/` use them.
 
@@ -36,12 +63,14 @@ The data set comes with the true answers. Only the scripts in `tests/` use them.
 | Wrong departure times fixed to within a minute | 4,180 of 4,414 |
 | Four-hour figure with those departures put right | 60.1%, against 60.0% here |
 
-## Limits
+The tests stop with an error if the results get worse than expected.
 
-- 614 other departures were recorded just inside four hours. Ward records can't correct those, so the real four-hour figure is lower still.
-- 140 admitted patients couldn't be matched to a ward visit and keep their recorded time.
-- 200 stays have no discharge message. Their end is estimated as a day after the last message.
-- The list that matches ward spellings to one name comes with the data set.
+## Notes on the data
+
+- Across both A&E departments, 614 other departures were recorded just inside four hours. Ward records can't correct those, so the real four-hour figure is lower.
+- 140 admitted patients couldn't be matched to a ward visit, so they keep their recorded time.
+- 200 ward stays have no discharge message. I set their end to a day after the last message.
+- The list that matches ward spellings to one name came with the data.
 
 ## Run it
 
@@ -54,8 +83,12 @@ powershell -ExecutionPolicy Bypass -File run-all.ps1
 
 It connects to `localhost` with your Windows login. For another server, add `-Server <name>`.
 
-The tests stop with an error if the results are worse than expected.
+### Open the Power BI report
 
-## Data
+1. Open `power-bi/WardFlow.pbip` in Power BI Desktop and choose **Refresh**.
+2. If it asks how to sign in, choose Windows. A local SQL Server without a trusted certificate also brings up a message about encryption.
+3. For a server other than `localhost`, change the `Server` parameter under **Transform data > Edit parameters**.
 
-[ThomUK/synthetic-hospital-data](https://github.com/ThomUK/synthetic-hospital-data) by Tom Smith, MIT licence (see `THIRD_PARTY_NOTICES.txt`).
+## Data source
+
+The data is [synthetic-hospital-data](https://github.com/ThomUK/synthetic-hospital-data) by Tom Smith, shared under the MIT licence (see `THIRD_PARTY_NOTICES.txt`).

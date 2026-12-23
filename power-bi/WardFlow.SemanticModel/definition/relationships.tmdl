@@ -1,0 +1,11 @@
+relationship 'A&E Waits to Month'
+	fromColumn: 'A&E Waits'.'Month Start'
+	toColumn: Month.'Month Start'
+
+relationship 'A&E Waits to Version'
+	fromColumn: 'A&E Waits'.'Version Key'
+	toColumn: Version.'Version Key'
+
+relationship 'Bed Waits to Month'
+	fromColumn: 'Bed Waits'.'Month Start'
+	toColumn: Month.'Month Start'

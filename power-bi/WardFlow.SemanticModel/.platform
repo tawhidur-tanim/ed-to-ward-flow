@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "WardFlow"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6f0c3a52-97d1-4c0e-8a43-1d2be57f9c10"
+  }
+}

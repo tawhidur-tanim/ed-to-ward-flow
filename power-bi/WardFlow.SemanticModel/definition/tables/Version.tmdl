@@ -1,0 +1,31 @@
+/// Whether a wait uses the recorded departure time or the corrected one.
+table Version
+
+	column 'Version Key'
+		dataType: string
+		isKey
+		isHidden
+		summarizeBy: none
+		sourceColumn: Version Key
+
+	column Version
+		dataType: string
+		sortByColumn: 'Version Order'
+		summarizeBy: none
+		sourceColumn: Version
+
+	column 'Version Order'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Version Order
+
+	partition Version = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, "WardFlow"),
+				    View = Source{[Schema = "report", Item = "dashboard_version"]}[Data],
+				    Renamed = Table.RenameColumns(View, {{"version", "Version Key"}, {"version_name", "Version"}, {"version_order", "Version Order"}})
+				in
+				    Renamed

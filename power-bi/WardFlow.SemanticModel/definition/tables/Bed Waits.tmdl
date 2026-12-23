@@ -1,0 +1,65 @@
+/// One row per admitted patient who reached a ward. Major A&E only.
+table 'Bed Waits'
+
+	/// Admitted patients who reached a ward.
+	measure 'Patients' = COUNTROWS ( 'Bed Waits' )
+		formatString: #,##0
+
+	/// Patients who waited more than 12 hours to reach a ward.
+	measure '12-hour Bed Waits' = SUM ( 'Bed Waits'[Over 12 Hours Flag] )
+		formatString: #,##0
+
+	/// Share of patients who waited more than 12 hours to reach a ward.
+	measure '12-hour Bed Wait Rate' = DIVIDE ( [12-hour Bed Waits], [Patients] )
+		formatString: 0.0%
+
+	column Attendance
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Attendance
+
+	column 'Month Start'
+		dataType: dateTime
+		isHidden
+		formatString: mmm yy
+		summarizeBy: none
+		sourceColumn: Month Start
+
+	column Ward
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Ward
+
+	column 'Decision Hour'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Decision Hour
+
+	column 'Hours Waited'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Hours Waited
+
+	column 'Over 12 Hours Flag'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Over 12 Hours Flag
+
+	column 'Ward Has 50 Patients'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ward Has 50 Patients
+
+	partition 'Bed Waits' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, "WardFlow"),
+				    View = Source{[Schema = "report", Item = "dashboard_bed_wait"]}[Data],
+				    Renamed = Table.RenameColumns(View, {{"attendance_id", "Attendance"}, {"month_start", "Month Start"}, {"first_ward", "Ward"}, {"decision_hour", "Decision Hour"}, {"hours_waited", "Hours Waited"}, {"over_12h", "Over 12 Hours Flag"}, {"ward_has_50_patients", "Ward Has 50 Patients"}})
+				in
+				    Renamed

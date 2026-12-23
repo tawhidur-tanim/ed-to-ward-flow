@@ -1,0 +1,61 @@
+/// One row per month and version. Major A&E only.
+table 'A&E Waits'
+
+	/// Share of patients who left A&E within four hours.
+	measure 'Within Four Hours' = DIVIDE ( SUM ( 'A&E Waits'[Attendance Count] ) - SUM ( 'A&E Waits'[Over Four Hours] ), SUM ( 'A&E Waits'[Attendance Count] ) )
+		formatString: 0.0%
+
+	/// Patients who left more than 12 hours after they arrived.
+	measure 'Over 12 Hours From Arrival' = SUM ( 'A&E Waits'[Over 12 From Arrival] )
+		formatString: #,##0
+
+	/// Admitted patients who left A&E more than 12 hours after the decision to admit.
+	measure 'Over 12 Hours From Decision' = SUM ( 'A&E Waits'[Over 12 From Decision] )
+		formatString: #,##0
+
+	column 'Month Start'
+		dataType: dateTime
+		isHidden
+		formatString: mmm yy
+		summarizeBy: none
+		sourceColumn: Month Start
+
+	column 'Version Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Version Key
+
+	column 'Attendance Count'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Attendance Count
+
+	column 'Over Four Hours'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Over Four Hours
+
+	column 'Over 12 From Arrival'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Over 12 From Arrival
+
+	column 'Over 12 From Decision'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Over 12 From Decision
+
+	partition 'A&E Waits' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, "WardFlow"),
+				    View = Source{[Schema = "report", Item = "dashboard_month"]}[Data],
+				    Renamed = Table.RenameColumns(View, {{"month_start", "Month Start"}, {"version", "Version Key"}, {"attendances", "Attendance Count"}, {"over_4h", "Over Four Hours"}, {"over_12h_from_arrival", "Over 12 From Arrival"}, {"over_12h_from_decision", "Over 12 From Decision"}})
+				in
+				    Renamed

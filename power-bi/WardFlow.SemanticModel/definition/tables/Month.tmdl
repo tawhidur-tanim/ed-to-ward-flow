@@ -1,0 +1,31 @@
+/// One row per month, April 2023 to March 2026.
+table Month
+	dataCategory: Time
+
+	column 'Month Start'
+		dataType: dateTime
+		isKey
+		formatString: mmm yy
+		summarizeBy: none
+		sourceColumn: Month Start
+
+	column 'Month Name'
+		dataType: string
+		sortByColumn: 'Month Start'
+		summarizeBy: none
+		sourceColumn: Month Name
+
+	column Year
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Year
+
+	partition Month = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(Server, "WardFlow"),
+				    View = Source{[Schema = "report", Item = "dashboard_calendar"]}[Data],
+				    Renamed = Table.RenameColumns(View, {{"month_start", "Month Start"}, {"month_name", "Month Name"}, {"financial_year", "Year"}})
+				in
+				    Renamed

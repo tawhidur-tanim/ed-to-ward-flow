@@ -9,7 +9,7 @@ The data is synthetic. No real patients or hospitals are included.
 | A01 | Admission | Starts the first ward stay |
 | A02 | Transfer | Ends one stay and starts the next |
 | A03 | Discharge | Ends the last stay |
-| A04 | Registration | Not used |
+| A04 | Registration | Only used to see when a visit was last active |
 | A08 | Details updated | Only used to see when a visit was last active |
 | A11 | Admission cancelled | Removes the admission and transfers recorded before it |
 | A13 | Discharge cancelled | Removes the discharge recorded before it |

@@ -34,7 +34,7 @@ OUTER APPLY (
 
 CREATE INDEX ix_ed_patient ON core.ed_attendance (patient_mrn, decision_to_admit) WHERE decision_to_admit IS NOT NULL;
 GO
--- Pair each admitted patient with the ward visit that started soonest after the decision to admit.
+-- Pair each admitted patient with the ward visit that started closest to the decision to admit.
 -- Each visit can only be used once.
 WITH visits AS (
     SELECT visit_number, patient_mrn, MIN(stay_start) AS visit_start,

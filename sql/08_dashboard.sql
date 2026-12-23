@@ -1,4 +1,4 @@
--- The tables the Power BI report reads. Major A&E only.
+-- The views the Power BI report reads. Major A&E only.
 USE WardFlow;
 GO
 CREATE OR ALTER VIEW report.dashboard_month AS

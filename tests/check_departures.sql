@@ -1,4 +1,4 @@
--- Scores the corrected departure times. The answers are used here and nowhere else.
+-- Scores the corrected departure times. Only the tests use the answers.
 USE WardFlow;
 GO
 SET NOCOUNT ON;

@@ -3,7 +3,7 @@
   "name": "0a2108a65c635f139cd3",
   "position": {
     "x": 24,
-    "y": 284,
+    "y": 244,
     "z": 4000,
     "height": 212,
     "width": 608,
@@ -444,7 +444,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'By month of arrival. The axis starts at 40%.'"
+                  "Value": "'By month. The axis starts at 40%.'"
                 }
               }
             },

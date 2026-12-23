@@ -3,7 +3,7 @@
   "name": "3938f62b7458500c98b2",
   "position": {
     "x": 648,
-    "y": 284,
+    "y": 244,
     "z": 5000,
     "height": 212,
     "width": 608,
@@ -392,7 +392,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Waits of more than 12 hours'"
+                  "Value": "'Waits over 12 hours'"
                 }
               }
             },
@@ -444,7 +444,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Patients a month, counted from the decision to admit'"
+                  "Value": "'Patients each month, from the decision to admit'"
                 }
               }
             },
@@ -482,7 +482,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Waits of more than 12 hours'"
+                  "Value": "'Waits over 12 hours'"
                 }
               }
             }

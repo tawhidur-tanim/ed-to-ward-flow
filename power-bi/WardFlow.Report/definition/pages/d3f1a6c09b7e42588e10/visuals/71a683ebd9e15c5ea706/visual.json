@@ -3,9 +3,9 @@
   "name": "71a683ebd9e15c5ea706",
   "position": {
     "x": 648,
-    "y": 508,
+    "y": 468,
     "z": 7000,
-    "height": 200,
+    "height": 240,
     "width": 608,
     "tabOrder": 7000
   },
@@ -305,7 +305,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'12-hour waits for a bed, by hour'"
+                  "Value": "'Waits over 12 hours for a bed, by hour of the decision to admit'"
                 }
               }
             },
@@ -357,7 +357,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Share of patients who waited more than 12 hours, by hour of the decision to admit'"
+                  "Value": "'Share of admitted patients'"
                 }
               }
             },
@@ -395,7 +395,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'12-hour waits for a bed, by hour'"
+                  "Value": "'Waits over 12 hours for a bed, by hour of the decision to admit'"
                 }
               }
             }

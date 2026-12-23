@@ -5,7 +5,7 @@
     "x": 24,
     "y": 12,
     "z": 1000,
-    "height": 104,
+    "height": 60,
     "width": 1232,
     "tabOrder": 1000
   },
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "How long do admitted patients really wait in A&E?",
+                    "value": "A&E waiting times, as recorded and corrected",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
                       "fontSize": "22pt",
@@ -32,36 +32,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Longer than the A&E system says.",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "13pt",
-                      "color": "#1B1F24"
-                    }
-                  }
-                ],
-                "horizontalTextAlignment": "left"
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "The A&E system says 68.3% of patients left within four hours. Ward records bring that down to 60.0%, and waits of more than 12 hours from the decision to admit rise from 334 to 829.",
+                    "value": "Synthetic hospital data, April 2023 to March 2026. Major A&E only.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",
-                      "color": "#1B1F24"
-                    }
-                  }
-                ],
-                "horizontalTextAlignment": "left"
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "Synthetic hospital data, April 2023 to March 2026. Major A&E only. No real patients are included.",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "9pt",
                       "color": "#5B6770"
                     }
                   }

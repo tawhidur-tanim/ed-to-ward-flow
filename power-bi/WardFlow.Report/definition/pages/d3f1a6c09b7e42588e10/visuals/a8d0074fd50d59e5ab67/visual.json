@@ -3,10 +3,10 @@
   "name": "a8d0074fd50d59e5ab67",
   "position": {
     "x": 24,
-    "y": 124,
+    "y": 80,
     "z": 2000,
-    "height": 148,
-    "width": 608,
+    "height": 152,
+    "width": 1232,
     "tabOrder": 2000
   },
   "visual": {
@@ -72,7 +72,7 @@
               },
               "queryRef": "A&E Waits.Over 12 Hours From Decision",
               "nativeQueryRef": "Over 12 Hours From Decision",
-              "displayName": "Over 12 hours from decision"
+              "displayName": "Over 12 hours from decision to admit"
             }
           ]
         }
@@ -241,7 +241,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'As recorded and corrected'"
+                  "Value": "'All three years'"
                 }
               }
             },
@@ -293,7 +293,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Corrected figures use the time the patient reached a ward, if that was later.'"
+                  "Value": "'The corrected figures use the ward arrival time if it was later than the recorded departure.'"
                 }
               }
             },

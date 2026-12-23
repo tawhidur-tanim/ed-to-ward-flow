@@ -3,9 +3,9 @@
   "name": "163f9e2e2d26530286c3",
   "position": {
     "x": 24,
-    "y": 508,
+    "y": 468,
     "z": 6000,
-    "height": 200,
+    "height": 240,
     "width": 608,
     "tabOrder": 6000
   },
@@ -298,7 +298,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'12-hour waits for a bed, by ward'"
+                  "Value": "'Waits over 12 hours for a bed, by ward'"
                 }
               }
             },
@@ -350,7 +350,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Share of patients who waited more than 12 hours. Wards that took 50 or more patients from A&E.'"
+                  "Value": "'Share of admitted patients, for wards with at least 50'"
                 }
               }
             },
@@ -388,7 +388,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'12-hour waits for a bed, by ward'"
+                  "Value": "'Waits over 12 hours for a bed, by ward'"
                 }
               }
             }

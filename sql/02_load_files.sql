@@ -134,13 +134,13 @@ CREATE TABLE answers.spells (
     [cancelled] VARCHAR(60) NULL
 );
 GO
-BULK INSERT staging.ed_attendances FROM '/data/layer1/ed_attendances.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
-BULK INSERT staging.ward_events FROM '/data/layer1/pas_adt_events.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
-BULK INSERT staging.patients FROM '/data/layer1/pas_patients.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
-BULK INSERT staging.wards FROM '/data/reference/wards.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
-BULK INSERT staging.ward_names FROM '/data/derived/ref_ward_names.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
-BULK INSERT answers.midnight_census FROM '/data/aggregate/midnight_census.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
-BULK INSERT answers.known_errors FROM '/data/answers/mess_log.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
-BULK INSERT answers.stays FROM '/data/answers/truth/stays.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
-BULK INSERT answers.spells FROM '/data/answers/truth/spells.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
+BULK INSERT staging.ed_attendances FROM '$(DataFolder)/layer1/ed_attendances.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
+BULK INSERT staging.ward_events FROM '$(DataFolder)/layer1/pas_adt_events.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
+BULK INSERT staging.patients FROM '$(DataFolder)/layer1/pas_patients.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
+BULK INSERT staging.wards FROM '$(DataFolder)/reference/wards.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
+BULK INSERT staging.ward_names FROM '$(DataFolder)/derived/ref_ward_names.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
+BULK INSERT answers.midnight_census FROM '$(DataFolder)/aggregate/midnight_census.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
+BULK INSERT answers.known_errors FROM '$(DataFolder)/answers/mess_log.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
+BULK INSERT answers.stays FROM '$(DataFolder)/answers/truth/stays.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
+BULK INSERT answers.spells FROM '$(DataFolder)/answers/truth/spells.csv' WITH (FORMAT = 'CSV', FIRSTROW = 2, ROWTERMINATOR = '0x0a', TABLOCK);
 GO

@@ -47,14 +47,14 @@ The data set comes with the true answers. Only the scripts in `tests/` use them.
 
 ## Run it
 
-The SQL runs on SQL Server 2019 and 2022. You need Docker. The download is about 70 MB.
+You need SQL Server 2019 or later and `sqlcmd`. SQL Server must be able to read the project folder. The download is about 70 MB.
 
-```bash
-echo 'MSSQL_SA_PASSWORD=<a strong password>' > .env
-./get-data.sh
-docker compose up -d
-./run-all.sh
+```powershell
+powershell -ExecutionPolicy Bypass -File get-data.ps1
+powershell -ExecutionPolicy Bypass -File run-all.ps1
 ```
+
+It connects to `localhost` with your Windows login. For another server, add `-Server <name>`.
 
 The tests stop with an error if the results are worse than expected.
 

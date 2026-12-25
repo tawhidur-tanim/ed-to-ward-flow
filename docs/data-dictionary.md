@@ -46,6 +46,10 @@ The data is synthetic. No real patients or hospitals are included.
 | Within four hours | Arrival to departure of 240 minutes or less, in whole minutes |
 | 12 hours from arrival | More than 12 hours between arrival and departure, all patients |
 | 12 hours from decision | More than 12 hours between the decision to admit and departure, admitted patients only |
-| Hours waited for a bed | Decision to admit to arrival on a ward |
+| Hours waited for a bed | Decision to admit to arrival on a ward, in whole minutes |
+
+The four-hour figures count whole minutes, so a wait up to 59 seconds over can still pass. The two 12-hour counts use seconds. Counted in seconds, the major A&E four-hour figures would be 68.1% as recorded and 59.9% corrected, instead of 68.3% and 60.0%.
+
+The bed waits by ward and hour cover 6,927 of the 7,095 patients admitted from the major A&E. They leave out 137 who couldn't be matched to a ward visit and 31 who reached the ward at or before the decision to admit. The other measures include everyone.
 
 `report.monthly_return` uses the same definitions. A month is `ready` when no blocking check in `report.return_check` fails, and `blocked` otherwise.

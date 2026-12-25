@@ -54,7 +54,7 @@ The return follows NHS England's rules more closely than the measures below:
 - It counts four hours in seconds. The figures in the README use whole minutes.
 - It leaves out 7 patients who left after 31 March 2026, because April isn't a full month. Anyone with no departure time would be left out too, but there are none.
 
-The wait for a bed starts at the decision to admit. NHS England starts it when treatment in A&E ends, if that is later. The data doesn't have that time.
+The wait for a bed starts at the decision to admit. NHS England starts it when treatment in A&E ends, if that is later. The source has a clinically ready to proceed time, which may be close to that and is usually after the decision, but this project doesn't use it.
 
 ## Measures
 

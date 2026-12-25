@@ -24,3 +24,9 @@ FROM report.bed_wait b
 JOIN core.ed_attendance e ON e.attendance_id = b.attendance_id
 WHERE e.department_type = 'Type 1';
 GO
+-- Bed waits over 12 hours by month. January is the worst month each winter.
+SELECT month_start, COUNT(*) AS patients, SUM(over_12h) AS over_12h,
+       CAST(100.0 * SUM(over_12h) / COUNT(*) AS DECIMAL(5,1)) AS over_12h_pct
+FROM report.dashboard_bed_wait
+GROUP BY month_start ORDER BY month_start;
+GO

@@ -1,4 +1,4 @@
--- Where and when admitted patients wait longest between the decision to admit and reaching a ward.
+-- Bed waits (decision to admit until reaching a ward) by ward and by hour of the day.
 USE WardFlow;
 GO
 CREATE OR ALTER VIEW report.bed_wait AS

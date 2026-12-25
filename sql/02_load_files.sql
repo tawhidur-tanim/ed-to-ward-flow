@@ -1,4 +1,4 @@
--- Everything loads as text first. Dates are converted when the core tables are built.
+-- Load everything as text. Dates get converted in 03 and 04.
 USE WardFlow;
 GO
 DROP TABLE IF EXISTS staging.ed_attendances;

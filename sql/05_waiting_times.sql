@@ -1,4 +1,4 @@
--- Four-hour performance and both 12-hour measures, as recorded and corrected.
+-- 4-hour and 12-hour waits by month, with recorded and corrected departure times.
 USE WardFlow;
 GO
 CREATE OR ALTER VIEW report.waiting_times AS
@@ -21,7 +21,7 @@ FROM report.waiting_times
 GROUP BY department_type, version
 ORDER BY department_type, version DESC;
 
--- Months side by side for the major A&E.
+-- Type 1 is the major A&E.
 SELECT month_start,
        CAST(100 - 100.0 * SUM(CASE WHEN version = 'recorded' THEN over_4h END) / SUM(CASE WHEN version = 'recorded' THEN attendances END) AS DECIMAL(5,1)) AS recorded_4h_pct,
        CAST(100 - 100.0 * SUM(CASE WHEN version = 'corrected' THEN over_4h END) / SUM(CASE WHEN version = 'corrected' THEN attendances END) AS DECIMAL(5,1)) AS corrected_4h_pct,

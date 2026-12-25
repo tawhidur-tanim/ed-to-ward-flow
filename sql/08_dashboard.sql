@@ -1,4 +1,4 @@
--- The views the Power BI report reads. Major A&E only.
+-- Views for the Power BI report. Major A&E (Type 1) only.
 USE WardFlow;
 GO
 CREATE OR ALTER VIEW report.dashboard_month AS
@@ -15,7 +15,6 @@ CREATE OR ALTER VIEW report.dashboard_version AS
 SELECT version, version_name, version_order
 FROM (VALUES ('recorded', 'As recorded', 1), ('corrected', 'Corrected', 2)) v (version, version_name, version_order);
 GO
--- Hours waited for a bed, one row per admitted patient who reached a ward.
 CREATE OR ALTER VIEW report.dashboard_bed_wait AS
 SELECT b.attendance_id, DATEFROMPARTS(YEAR(b.arrival), MONTH(b.arrival), 1) AS month_start, b.first_ward, b.decision_hour,
        CAST(b.hours_waited AS DECIMAL(9,4)) AS hours_waited,

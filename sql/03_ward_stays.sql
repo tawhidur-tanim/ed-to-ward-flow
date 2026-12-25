@@ -1,10 +1,10 @@
--- Turns the admission, transfer and discharge messages into one row per ward stay.
+-- One row per ward stay, built from the ward messages.
 -- A01 admission, A02 transfer, A03 discharge, A11 admission cancelled, A13 discharge cancelled, A40 records merged.
 USE WardFlow;
 GO
 DROP TABLE IF EXISTS core.ward_stay, core.patient_record;
 GO
--- Which record number each patient ended up with. Merges can follow each other.
+-- A merged record can be merged again, so follow the chain (up to 5 merges) to the last number.
 WITH merges AS (
     SELECT prior_mrn, mrn, 1 AS step FROM staging.ward_events WHERE event_type = 'A40'
     UNION ALL
@@ -46,7 +46,8 @@ WITH events AS (
     FROM staging.ward_events
     WHERE event_type IN ('A01', 'A02', 'A03', 'A11', 'A13')
 ),
--- A cancellation undoes the messages of that type recorded before it.
+-- A11 cancels earlier admissions and transfers, A13 cancels earlier discharges.
+-- Earlier means by recorded_time, when the message was entered.
 live AS (
     SELECT e.*
     FROM events e
@@ -64,7 +65,7 @@ arrivals AS (
     JOIN staging.ward_names w ON w.raw = e.ward COLLATE Latin1_General_BIN2
     WHERE e.event_type IN ('A01', 'A02')
 ),
--- A move put right within five minutes was a correction, not a stay.
+-- If the next move came within five minutes, assume the first one was a mistake and drop it.
 moves AS (
     SELECT *, LAG(ward_id) OVER (PARTITION BY visit_number ORDER BY event_time, event_type, recorded_time) AS previous_ward
     FROM arrivals
@@ -86,8 +87,8 @@ FROM stays s JOIN core.patient_record p ON p.recorded_mrn = s.mrn;
 
 CREATE INDEX ix_stay_patient ON core.ward_stay (patient_mrn, stay_start) INCLUDE (ward_kind, ward_name, stay_end);
 GO
--- Some discharge messages were never sent. If the patient has come back since, or nothing has been
--- recorded for four weeks, close the stay a day after its last message and mark it as an estimate.
+-- Some discharge messages are missing. If the patient has a later stay, or the visit has had no messages
+-- for 28 days, end the stay a day after its last message and flag it as estimated.
 WITH last_message AS (
     SELECT visit_number, MAX(CONVERT(DATETIME2(0), event_datetime)) AS last_seen FROM staging.ward_events GROUP BY visit_number
 )

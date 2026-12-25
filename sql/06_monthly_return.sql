@@ -1,5 +1,5 @@
--- A practice version of the monthly A&E return, built from the corrected times.
--- It is not a real submission. A month is marked ready unless a blocking check fails.
+-- Practice version of the monthly A&E return, using the corrected times. Not a real submission.
+-- Warnings don't stop a month being marked ready, only 'block' checks do.
 USE WardFlow;
 GO
 DROP TABLE IF EXISTS report.return_check, report.monthly_return;

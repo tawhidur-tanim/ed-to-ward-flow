@@ -1,5 +1,5 @@
--- Many A&E records were closed when the admission was typed in, not when the patient left.
--- The ward system says when they arrived on a ward, so use that instead.
+-- Many A&E records were closed when the admission was typed in, while the patient was still waiting.
+-- Use the ward arrival time as the departure when it is later.
 USE WardFlow;
 GO
 DROP TABLE IF EXISTS core.ed_attendance;
@@ -15,7 +15,7 @@ CREATE TABLE core.ed_attendance (
     visit_number         VARCHAR(12)  NULL,
     first_ward           VARCHAR(60)  NULL,
     ward_arrival         DATETIME2(0) NULL,
-    -- A ward arrival earlier than the recorded departure is ignored. The record may have been opened early.
+    -- Ignore a ward arrival before the recorded departure, the ward record may have been opened early.
     departure AS CASE WHEN ward_arrival > recorded_departure THEN ward_arrival ELSE recorded_departure END PERSISTED
 );
 GO
@@ -25,7 +25,7 @@ SELECT e.uec_activity_identifier, COALESCE(m.patient_mrn, n.patient_mrn),
        e.activity_start_datetime, e.decided_to_admit_datetime, e.activity_end_timestamp
 FROM staging.ed_attendances e
 LEFT JOIN core.patient_record m ON m.recorded_mrn = e.mrn
--- No hospital number: fall back to the NHS number, but only if it belongs to one patient.
+-- No hospital number, so try the NHS number. Skip it if more than one patient has it.
 OUTER APPLY (
     SELECT MIN(r.patient_mrn) AS patient_mrn FROM core.patient_record r
     WHERE e.mrn IS NULL AND r.nhs_number = CAST(REPLACE(REPLACE(e.nhs_number, 'fake_', ''), ' ', '') AS VARCHAR(20))
@@ -34,8 +34,8 @@ OUTER APPLY (
 
 CREATE INDEX ix_ed_patient ON core.ed_attendance (patient_mrn, decision_to_admit) WHERE decision_to_admit IS NOT NULL;
 GO
--- Pair each admitted patient with the ward visit that started closest to the decision to admit.
--- Each visit can only be used once.
+-- Match each admission to the ward visit that started closest to the decision to admit.
+-- attendance_choice stops two attendances using the same visit.
 WITH visits AS (
     SELECT visit_number, patient_mrn, MIN(stay_start) AS visit_start,
            MIN(CASE WHEN ward_name <> 'ED' THEN stay_start END) AS ward_arrival

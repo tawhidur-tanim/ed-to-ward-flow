@@ -1,4 +1,4 @@
-# Builds the database and runs the checks. Uses your Windows login.
+# Runs the sql files, then the tests. Signs in with your Windows login.
 param([string]$Server = 'localhost')
 $ErrorActionPreference = 'Stop'
 $env:DataFolder = Join-Path $PSScriptRoot 'data'   # the SQL files read this as $(DataFolder)

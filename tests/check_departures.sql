@@ -1,10 +1,10 @@
--- Scores the corrected departure times. Only the tests use the answers.
+-- Compares the corrected departure times with the true ones in the answers schema.
 USE WardFlow;
 GO
 SET NOCOUNT ON;
 DECLARE @wrong INT, @fixed INT, @matched INT, @right_visit INT, @recorded DECIMAL(5,2), @corrected DECIMAL(5,2), @true DECIMAL(5,2);
 
--- M-ED-03: record closed when the admission was typed in.
+-- M-ED-03 is the data set's code for records closed when the admission was typed in.
 WITH answer AS (
     SELECT row_key, CONVERT(DATETIME2(0), original_value) AS true_departure FROM answers.known_errors WHERE mess_id = 'M-ED-03'
 )

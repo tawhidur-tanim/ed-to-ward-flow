@@ -1,4 +1,4 @@
-# Downloads the synthetic hospital sample (70 MB) and unzips the files used here.
+# Downloads the sample data (70 MB) and unzips only the files this project uses.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $commit = '10f840dbe7172b781bbf58a99dce34ab8d879d49'

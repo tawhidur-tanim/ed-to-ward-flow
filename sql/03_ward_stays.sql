@@ -46,8 +46,7 @@ WITH events AS (
     FROM staging.ward_events
     WHERE event_type IN ('A01', 'A02', 'A03', 'A11', 'A13')
 ),
--- A11 cancels earlier admissions and transfers, A13 cancels earlier discharges.
--- Earlier means by recorded_time, when the message was entered.
+-- A11 cancels admissions and transfers entered before it, A13 cancels discharges (by recorded_time).
 live AS (
     SELECT e.*
     FROM events e
@@ -87,8 +86,7 @@ FROM stays s JOIN core.patient_record p ON p.recorded_mrn = s.mrn;
 
 CREATE INDEX ix_stay_patient ON core.ward_stay (patient_mrn, stay_start) INCLUDE (ward_kind, ward_name, stay_end);
 GO
--- Some discharge messages are missing. If the patient has a later stay, or the visit has had no messages
--- for 28 days, end the stay a day after its last message and flag it as estimated.
+-- Some discharge messages are missing. If the visit looks finished, end the stay a day after its last message and flag it.
 WITH last_message AS (
     SELECT visit_number, MAX(CONVERT(DATETIME2(0), event_datetime)) AS last_seen FROM staging.ward_events GROUP BY visit_number
 )

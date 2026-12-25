@@ -17,7 +17,6 @@ OUTER APPLY (SELECT TOP 1 t.visit_number FROM answers.stays t
                AND ABS(DATEDIFF(MINUTE, s.stay_start, CONVERT(DATETIME2(0), t.[from]))) <= 60) t
 WHERE s.ward_name <> 'ED';   -- the answers don't count time in A&E as a ward stay
 
--- Beds in use at each midnight, compared with the census file.
 WITH nights AS (
     SELECT CAST(DATEADD(DAY, value, '2023-04-01') AS DATETIME2(0)) AS midnight
     FROM (SELECT TOP (1096) ROW_NUMBER() OVER (ORDER BY object_id) - 1 AS value FROM sys.all_objects) s

@@ -1,5 +1,4 @@
--- Many A&E records were closed when the admission was typed in, while the patient was still waiting.
--- Use the ward arrival time as the departure when it is later.
+-- A&E records were often closed when the admission was typed in, so use the ward arrival if it's later.
 USE WardFlow;
 GO
 DROP TABLE IF EXISTS core.ed_attendance;
@@ -15,7 +14,7 @@ CREATE TABLE core.ed_attendance (
     visit_number         VARCHAR(12)  NULL,
     first_ward           VARCHAR(60)  NULL,
     ward_arrival         DATETIME2(0) NULL,
-    -- Ignore a ward arrival before the recorded departure, the ward record may have been opened early.
+    -- The ward record may have been opened early, so ignore an arrival before the recorded departure.
     departure AS CASE WHEN ward_arrival > recorded_departure THEN ward_arrival ELSE recorded_departure END PERSISTED
 );
 GO

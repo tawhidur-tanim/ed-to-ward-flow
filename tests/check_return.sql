@@ -1,4 +1,4 @@
--- Breaks some returns on purpose to see if they get blocked, then rolls it all back.
+-- Broken returns should be blocked. Rolled back at the end.
 USE WardFlow;
 GO
 SET NOCOUNT ON;
@@ -26,7 +26,7 @@ IF @missing_row <> 'blocked' THROW 51101, 'A return that misses a record was not
 IF @waits <> 'blocked'       THROW 51102, 'More bed waits than admissions was not blocked.', 1;
 IF @empty <> 1               THROW 51103, 'A month with no data was not blocked.', 1;
 
--- The return and the waiting times view work out the same totals separately, so they should agree.
+-- The return and report.waiting_times should give the same totals.
 IF EXISTS (
     SELECT 1 FROM report.monthly_return r
     JOIN (SELECT month_start, SUM(attendances) AS attendances, SUM(over_4h) AS over_4h, SUM(over_12h_from_decision) AS over_12h

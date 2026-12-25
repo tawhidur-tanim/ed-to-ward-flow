@@ -1,5 +1,5 @@
--- Practice version of the monthly A&E return, using the corrected times. Not a real submission.
--- Warnings don't stop a month being marked ready, only 'block' checks do.
+-- Practice monthly A&E return, using the corrected times.
+-- Only 'block' checks stop a month being ready.
 USE WardFlow;
 GO
 DROP TABLE IF EXISTS report.return_check, report.monthly_return;
@@ -11,8 +11,8 @@ CREATE TABLE report.monthly_return (
     attendances_type3         INT NOT NULL,
     over_4h_type1             INT NOT NULL,
     over_4h_type3             INT NOT NULL,
-    waits_4_to_12h            INT NOT NULL,   -- from the decision to admit
-    waits_over_12h            INT NOT NULL,   -- from the decision to admit
+    waits_4_to_12h            INT NOT NULL,   -- both from the decision to admit
+    waits_over_12h            INT NOT NULL,
     admissions_type1          INT NOT NULL,
     admissions_type3          INT NOT NULL,
     status                    VARCHAR(10) NOT NULL CONSTRAINT df_return_status DEFAULT 'draft',

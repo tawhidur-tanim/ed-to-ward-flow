@@ -39,4 +39,4 @@ Then open `power-bi/WardFlow.pbip` in Power BI Desktop and refresh. For another 
 
 ## Data
 
-[synthetic-hospital-data](https://github.com/ThomUK/synthetic-hospital-data) by Tom Smith, MIT licence (see `THIRD_PARTY_NOTICES.txt`). [ed-data-quality-report](https://github.com/tawhidur-tanim/ed-data-quality-report) uses the same data.
+[synthetic-hospital-data](https://github.com/ThomUK/synthetic-hospital-data) by Tom Smith, MIT licence (see `THIRD_PARTY_NOTICES.txt`).

@@ -26,13 +26,31 @@ if @missing_row <> 'blocked' throw 51101, 'A return that misses a record was not
 if @waits <> 'blocked'       throw 51102, 'More bed waits than admissions was not blocked.', 1;
 if @empty <> 1               throw 51103, 'A month with no data was not blocked.', 1;
 
--- The return and report.waiting_times should give the same totals.
+-- Work out the totals again from the attendances: month of departure, and waits in seconds.
+drop table if exists #expected;
+select eomonth(e.departure) as month_end,
+       count(case when e.department_type = 'Type 1' then 1 end) as type1,
+       count(case when e.department_type = 'Type 3' then 1 end) as type3,
+       count(case when e.department_type = 'Type 1' and e.departure > dateadd(hour, 4, e.arrival) then 1 end) as over_4h_type1,
+       count(case when e.department_type = 'Type 3' and e.departure > dateadd(hour, 4, e.arrival) then 1 end) as over_4h_type3,
+       count(case when e.departure > dateadd(hour, 4, e.decision_to_admit) and e.departure <= dateadd(hour, 12, e.decision_to_admit) then 1 end) as waits_4_to_12h,
+       count(case when e.departure > dateadd(hour, 12, e.decision_to_admit) then 1 end) as waits_over_12h,
+       count(case when e.department_type = 'Type 1' then e.decision_to_admit end) as admissions_type1,
+       count(case when e.department_type = 'Type 3' then e.decision_to_admit end) as admissions_type3
+into #expected
+from core.ed_attendance e
+where e.departure < '2026-04-01'
+group by eomonth(e.departure);
+
+if (select count(*) from #expected) <> 36 or (select count(*) from report.monthly_return) <> 36
+    throw 51104, 'The return should have 36 months.', 1;
+
 if exists (
-    select 1 from report.monthly_return r
-    join (select month_start, sum(attendances) as attendances, sum(over_4h) as over_4h, sum(over_12h_from_decision) as over_12h
-          from report.waiting_times where version = 'corrected' group by month_start) w on w.month_start = r.month_start
-    where r.attendances_type1 + r.attendances_type3 <> w.attendances or r.over_4h_type1 + r.over_4h_type3 <> w.over_4h or r.waits_over_12h <> w.over_12h
-) throw 51104, 'The return does not match the waiting times.', 1;
+    select month_end, type1, type3, over_4h_type1, over_4h_type3, waits_4_to_12h, waits_over_12h, admissions_type1, admissions_type3 from #expected
+    except
+    select eomonth(month_start), attendances_type1, attendances_type3, over_4h_type1, over_4h_type3, waits_4_to_12h, waits_over_12h, admissions_type1, admissions_type3
+    from report.monthly_return
+) throw 51105, 'The return does not match the attendance records.', 1;
 
 print 'Monthly return checks passed.';
 go

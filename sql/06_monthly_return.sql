@@ -1,4 +1,5 @@
 -- Practice monthly A&E return, using the corrected times.
+-- NHS England counts each attendance in the month the patient left. Anyone with no departure yet is left out.
 -- Only 'block' checks stop a month being ready.
 use WardFlow;
 go
@@ -50,7 +51,7 @@ begin
                sum(case when decision_to_admit is not null and visit_number is null then 1 else 0 end) as unmatched,
                sum(case when decision_to_admit is not null then 1 else 0 end) as admitted
         from core.ed_attendance
-        where arrival >= r.month_start and arrival < dateadd(month, 1, r.month_start)
+        where departure >= r.month_start and departure < dateadd(month, 1, r.month_start)
     ) s
     cross apply (values
         ('waits over 4 hours exceed attendances', 'block', concat(r.over_4h_type1, ' of ', r.attendances_type1, ' and ', r.over_4h_type3, ' of ', r.attendances_type3),
@@ -86,14 +87,14 @@ begin
     select @month, 'RZ901',
            sum(case when department_type = 'Type 1' then 1 else 0 end),
            sum(case when department_type = 'Type 3' then 1 else 0 end),
-           sum(case when department_type = 'Type 1' and datediff(minute, arrival, departure) > 240 then 1 else 0 end),
-           sum(case when department_type = 'Type 3' and datediff(minute, arrival, departure) > 240 then 1 else 0 end),
+           sum(case when department_type = 'Type 1' and datediff(second, arrival, departure) > 14400 then 1 else 0 end),
+           sum(case when department_type = 'Type 3' and datediff(second, arrival, departure) > 14400 then 1 else 0 end),
            sum(case when datediff(second, decision_to_admit, departure) between 14401 and 43200 then 1 else 0 end),
            sum(case when datediff(second, decision_to_admit, departure) > 43200 then 1 else 0 end),
            sum(case when department_type = 'Type 1' and decision_to_admit is not null then 1 else 0 end),
            sum(case when department_type = 'Type 3' and decision_to_admit is not null then 1 else 0 end)
     from core.ed_attendance
-    where arrival >= @month and arrival < dateadd(month, 1, @month)
+    where departure >= @month and departure < dateadd(month, 1, @month)
     having count(*) > 0;
     commit;
 

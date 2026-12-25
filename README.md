@@ -8,7 +8,7 @@ The data is synthetic. There are no real patients or hospitals in it.
 
 ## What I found
 
-As recorded, 68.3% of patients at the major A&E left within four hours. With the departure times corrected, it is 60.0%. Waits of more than 12 hours after the decision to admit go from 334 to 829. If the 12 hours are counted from arrival instead, the corrected number is 1,505.
+As recorded, 68.3% of patients at the major A&E left within four hours. With the departure times corrected, it is 60.0%. Waits of more than 12 hours after the decision to admit go from 334 to 829. Counted from arrival instead, they go from 668 to 1,505.
 
 There was no clear difference between wards. AMU 1, AMU 2 and SAU take most of the admitted patients, and 11% to 12% of them waited more than 12 hours for a bed. The hour of the day made no clear difference either. January was the worst month in all three winters, when 18% to 22% waited that long.
 
@@ -50,7 +50,7 @@ The [data dictionary](docs/data-dictionary.md) explains the columns, message cod
 
 ### Power BI model
 
-The report has two main tables. `A&E Waits` has a row for each month, once as recorded and once corrected, and `Bed Waits` has a row for each admitted patient who reached a ward. Both are linked to `Month`, and `A&E Waits` is also linked to `Version`, which separates the recorded figures from the corrected ones.
+The report has two main tables. `A&E Waits` has a row for each month, once as recorded and once corrected, and `Bed Waits` has a row for each admitted patient who reached a ward after the decision to admit. Both are linked to `Month`, and `A&E Waits` is also linked to `Version`, which separates the recorded figures from the corrected ones.
 
 ## How I checked it
 
@@ -64,6 +64,8 @@ The data set comes with the true answers. Only the scripts in `tests/` use them.
 | Four-hour figure with those departures put right | 60.1%, against 60.0% here |
 
 The tests stop with an error if the results get worse than expected.
+
+My `ed-data-quality-report` project uses the same data. It scores data quality rules against the true answers, and also gets 60.1% with the true departure times.
 
 ## Notes on the data
 

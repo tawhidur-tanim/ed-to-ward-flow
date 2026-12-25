@@ -46,7 +46,15 @@ One row per A&E attendance. `visit_number` matches `ward_stay.visit_number`, and
 
 ### `report.monthly_return`
 
-One row per month and site, with the same definitions as the measures below. A month is `ready` when no blocking check in `report.return_check` fails, and `blocked` otherwise.
+One row per month and site, using the corrected times. A month is `ready` when no blocking check in `report.return_check` fails, and `blocked` otherwise.
+
+The return follows NHS England's rules more closely than the measures below:
+
+- It counts each attendance in the month the patient left. The figures in the README use the month they arrived.
+- It counts four hours in seconds. The figures in the README use whole minutes.
+- It leaves out 7 patients who left after 31 March 2026, because April isn't a full month. Anyone with no departure time would be left out too, but there are none.
+
+The wait for a bed starts at the decision to admit. NHS England starts it when treatment in A&E ends, if that is later. The data doesn't have that time.
 
 ## Measures
 

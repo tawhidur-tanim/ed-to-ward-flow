@@ -1,113 +1,113 @@
 -- Practice monthly A&E return, using the corrected times.
 -- Only 'block' checks stop a month being ready.
-USE WardFlow;
-GO
-DROP TABLE IF EXISTS report.return_check, report.monthly_return;
-GO
-CREATE TABLE report.monthly_return (
-    month_start               DATE NOT NULL,
-    site_code                 VARCHAR(5) NOT NULL,
-    attendances_type1         INT NOT NULL,
-    attendances_type3         INT NOT NULL,
-    over_4h_type1             INT NOT NULL,
-    over_4h_type3             INT NOT NULL,
-    waits_4_to_12h            INT NOT NULL,   -- both from the decision to admit
-    waits_over_12h            INT NOT NULL,
-    admissions_type1          INT NOT NULL,
-    admissions_type3          INT NOT NULL,
-    status                    VARCHAR(10) NOT NULL CONSTRAINT df_return_status DEFAULT 'draft',
-    CONSTRAINT pk_monthly_return PRIMARY KEY (month_start, site_code)
+use WardFlow;
+go
+drop table if exists report.return_check, report.monthly_return;
+go
+create table report.monthly_return (
+    month_start               date not null,
+    site_code                 varchar(5) not null,
+    attendances_type1         int not null,
+    attendances_type3         int not null,
+    over_4h_type1             int not null,
+    over_4h_type3             int not null,
+    waits_4_to_12h            int not null,   -- both from the decision to admit
+    waits_over_12h            int not null,
+    admissions_type1          int not null,
+    admissions_type3          int not null,
+    status                    varchar(10) not null constraint df_return_status default 'draft',
+    constraint pk_monthly_return primary key (month_start, site_code)
 );
-CREATE TABLE report.return_check (
-    month_start  DATE NOT NULL,
-    site_code    VARCHAR(5) NOT NULL,
-    check_name   VARCHAR(60) NOT NULL,
-    severity     VARCHAR(7) NOT NULL,   -- block or warning
-    detail       VARCHAR(200) NOT NULL,
-    CONSTRAINT pk_return_check PRIMARY KEY (month_start, site_code, check_name)
+create table report.return_check (
+    month_start  date not null,
+    site_code    varchar(5) not null,
+    check_name   varchar(60) not null,
+    severity     varchar(7) not null,   -- block or warning
+    detail       varchar(200) not null,
+    constraint pk_return_check primary key (month_start, site_code, check_name)
 );
-GO
-CREATE OR ALTER PROCEDURE report.check_return @month DATE
-AS
-BEGIN
-    SET NOCOUNT, XACT_ABORT ON;
-    BEGIN TRANSACTION;
-    DELETE report.return_check WHERE month_start = @month;
+go
+create or alter procedure report.check_return @month date
+as
+begin
+    set nocount, xact_abort on;
+    begin transaction;
+    delete report.return_check where month_start = @month;
 
-    IF NOT EXISTS (SELECT 1 FROM report.monthly_return WHERE month_start = @month)
-        INSERT report.return_check VALUES (@month, 'RZ901', 'no data for the month', 'block', 'No attendances were found');
+    if not exists (select 1 from report.monthly_return where month_start = @month)
+        insert report.return_check values (@month, 'RZ901', 'no data for the month', 'block', 'No attendances were found');
 
-    INSERT report.return_check
-    SELECT r.month_start, r.site_code, c.check_name, c.severity, c.detail
-    FROM report.monthly_return r
-    OUTER APPLY (
-        SELECT AVG(1.0 * (p.attendances_type1 + p.attendances_type3)) AS usual FROM report.monthly_return p
-        WHERE p.site_code = r.site_code AND p.month_start BETWEEN DATEADD(MONTH, -6, r.month_start) AND DATEADD(MONTH, -1, r.month_start)
-        HAVING COUNT(*) = 6
+    insert report.return_check
+    select r.month_start, r.site_code, c.check_name, c.severity, c.detail
+    from report.monthly_return r
+    outer apply (
+        select avg(1.0 * (p.attendances_type1 + p.attendances_type3)) as usual from report.monthly_return p
+        where p.site_code = r.site_code and p.month_start between dateadd(month, -6, r.month_start) and dateadd(month, -1, r.month_start)
+        having count(*) = 6
     ) h
-    CROSS APPLY (
-        SELECT COUNT(*) AS total, SUM(CASE WHEN departure < arrival THEN 1 ELSE 0 END) AS backwards,
-               SUM(CASE WHEN decision_to_admit IS NOT NULL AND visit_number IS NULL THEN 1 ELSE 0 END) AS unmatched,
-               SUM(CASE WHEN decision_to_admit IS NOT NULL THEN 1 ELSE 0 END) AS admitted
-        FROM core.ed_attendance
-        WHERE arrival >= r.month_start AND arrival < DATEADD(MONTH, 1, r.month_start)
+    cross apply (
+        select count(*) as total, sum(case when departure < arrival then 1 else 0 end) as backwards,
+               sum(case when decision_to_admit is not null and visit_number is null then 1 else 0 end) as unmatched,
+               sum(case when decision_to_admit is not null then 1 else 0 end) as admitted
+        from core.ed_attendance
+        where arrival >= r.month_start and arrival < dateadd(month, 1, r.month_start)
     ) s
-    CROSS APPLY (VALUES
-        ('waits over 4 hours exceed attendances', 'block', CONCAT(r.over_4h_type1, ' of ', r.attendances_type1, ' and ', r.over_4h_type3, ' of ', r.attendances_type3),
-            CASE WHEN r.over_4h_type1 > r.attendances_type1 OR r.over_4h_type3 > r.attendances_type3 THEN 1 ELSE 0 END),
-        ('waits for a bed exceed admissions', 'block', CONCAT(r.waits_4_to_12h + r.waits_over_12h, ' waits, ', r.admissions_type1 + r.admissions_type3, ' admissions'),
-            CASE WHEN r.waits_4_to_12h + r.waits_over_12h > r.admissions_type1 + r.admissions_type3 THEN 1 ELSE 0 END),
-        ('return does not match the records', 'block', CONCAT(r.attendances_type1 + r.attendances_type3, ' in the return, ', s.total, ' records'),
-            CASE WHEN r.attendances_type1 + r.attendances_type3 <> s.total THEN 1 ELSE 0 END),
-        ('departure before arrival', 'block', CONCAT(s.backwards, ' records'), CASE WHEN s.backwards > 0 THEN 1 ELSE 0 END),
-        ('attendances far from the last six months', 'warning', CONCAT(r.attendances_type1 + r.attendances_type3, ' against a usual ', CAST(h.usual AS INT)),
-            CASE WHEN ABS(r.attendances_type1 + r.attendances_type3 - h.usual) > 0.15 * h.usual THEN 1 ELSE 0 END),
-        ('admitted patients with no ward visit', 'warning', CONCAT(s.unmatched, ' of ', s.admitted, ' have only the A&E departure time'),
-            CASE WHEN s.unmatched > 0.03 * s.admitted THEN 1 ELSE 0 END)
+    cross apply (values
+        ('waits over 4 hours exceed attendances', 'block', concat(r.over_4h_type1, ' of ', r.attendances_type1, ' and ', r.over_4h_type3, ' of ', r.attendances_type3),
+            case when r.over_4h_type1 > r.attendances_type1 or r.over_4h_type3 > r.attendances_type3 then 1 else 0 end),
+        ('waits for a bed exceed admissions', 'block', concat(r.waits_4_to_12h + r.waits_over_12h, ' waits, ', r.admissions_type1 + r.admissions_type3, ' admissions'),
+            case when r.waits_4_to_12h + r.waits_over_12h > r.admissions_type1 + r.admissions_type3 then 1 else 0 end),
+        ('return does not match the records', 'block', concat(r.attendances_type1 + r.attendances_type3, ' in the return, ', s.total, ' records'),
+            case when r.attendances_type1 + r.attendances_type3 <> s.total then 1 else 0 end),
+        ('departure before arrival', 'block', concat(s.backwards, ' records'), case when s.backwards > 0 then 1 else 0 end),
+        ('attendances far from the last six months', 'warning', concat(r.attendances_type1 + r.attendances_type3, ' against a usual ', cast(h.usual as int)),
+            case when abs(r.attendances_type1 + r.attendances_type3 - h.usual) > 0.15 * h.usual then 1 else 0 end),
+        ('admitted patients with no ward visit', 'warning', concat(s.unmatched, ' of ', s.admitted, ' have only the A&E departure time'),
+            case when s.unmatched > 0.03 * s.admitted then 1 else 0 end)
     ) c (check_name, severity, detail, failed)
-    WHERE r.month_start = @month AND c.failed = 1;
+    where r.month_start = @month and c.failed = 1;
 
-    UPDATE r
-    SET status = CASE WHEN EXISTS (SELECT 1 FROM report.return_check c WHERE c.month_start = r.month_start AND c.site_code = r.site_code AND c.severity = 'block')
-                      THEN 'blocked' ELSE 'ready' END
-    FROM report.monthly_return r WHERE r.month_start = @month;
-    COMMIT;
-END
-GO
-CREATE OR ALTER PROCEDURE report.build_return @month DATE
-AS
-BEGIN
-    SET NOCOUNT, XACT_ABORT ON;
-    BEGIN TRANSACTION;
-    DELETE report.monthly_return WHERE month_start = @month;
+    update r
+    set status = case when exists (select 1 from report.return_check c where c.month_start = r.month_start and c.site_code = r.site_code and c.severity = 'block')
+                      then 'blocked' else 'ready' end
+    from report.monthly_return r where r.month_start = @month;
+    commit;
+end
+go
+create or alter procedure report.build_return @month date
+as
+begin
+    set nocount, xact_abort on;
+    begin transaction;
+    delete report.monthly_return where month_start = @month;
 
-    INSERT report.monthly_return (month_start, site_code, attendances_type1, attendances_type3, over_4h_type1, over_4h_type3,
+    insert report.monthly_return (month_start, site_code, attendances_type1, attendances_type3, over_4h_type1, over_4h_type3,
                                   waits_4_to_12h, waits_over_12h, admissions_type1, admissions_type3)
-    SELECT @month, 'RZ901',
-           SUM(CASE WHEN department_type = 'Type 1' THEN 1 ELSE 0 END),
-           SUM(CASE WHEN department_type = 'Type 3' THEN 1 ELSE 0 END),
-           SUM(CASE WHEN department_type = 'Type 1' AND DATEDIFF(MINUTE, arrival, departure) > 240 THEN 1 ELSE 0 END),
-           SUM(CASE WHEN department_type = 'Type 3' AND DATEDIFF(MINUTE, arrival, departure) > 240 THEN 1 ELSE 0 END),
-           SUM(CASE WHEN DATEDIFF(SECOND, decision_to_admit, departure) BETWEEN 14401 AND 43200 THEN 1 ELSE 0 END),
-           SUM(CASE WHEN DATEDIFF(SECOND, decision_to_admit, departure) > 43200 THEN 1 ELSE 0 END),
-           SUM(CASE WHEN department_type = 'Type 1' AND decision_to_admit IS NOT NULL THEN 1 ELSE 0 END),
-           SUM(CASE WHEN department_type = 'Type 3' AND decision_to_admit IS NOT NULL THEN 1 ELSE 0 END)
-    FROM core.ed_attendance
-    WHERE arrival >= @month AND arrival < DATEADD(MONTH, 1, @month)
-    HAVING COUNT(*) > 0;
-    COMMIT;
+    select @month, 'RZ901',
+           sum(case when department_type = 'Type 1' then 1 else 0 end),
+           sum(case when department_type = 'Type 3' then 1 else 0 end),
+           sum(case when department_type = 'Type 1' and datediff(minute, arrival, departure) > 240 then 1 else 0 end),
+           sum(case when department_type = 'Type 3' and datediff(minute, arrival, departure) > 240 then 1 else 0 end),
+           sum(case when datediff(second, decision_to_admit, departure) between 14401 and 43200 then 1 else 0 end),
+           sum(case when datediff(second, decision_to_admit, departure) > 43200 then 1 else 0 end),
+           sum(case when department_type = 'Type 1' and decision_to_admit is not null then 1 else 0 end),
+           sum(case when department_type = 'Type 3' and decision_to_admit is not null then 1 else 0 end)
+    from core.ed_attendance
+    where arrival >= @month and arrival < dateadd(month, 1, @month)
+    having count(*) > 0;
+    commit;
 
-    EXEC report.check_return @month;
-END
-GO
-DECLARE @month DATE = '2023-04-01';
-WHILE @month <= '2026-03-01'
-BEGIN
-    EXEC report.build_return @month;
-    SET @month = DATEADD(MONTH, 1, @month);
-END
+    exec report.check_return @month;
+end
+go
+declare @month date = '2023-04-01';
+while @month <= '2026-03-01'
+begin
+    exec report.build_return @month;
+    set @month = dateadd(month, 1, @month);
+end
 
-SELECT status, COUNT(*) AS months FROM report.monthly_return GROUP BY status;
-SELECT month_start, check_name, severity, detail FROM report.return_check ORDER BY month_start;
-SELECT TOP 6 * FROM report.monthly_return ORDER BY month_start DESC;
-GO
+select status, count(*) as months from report.monthly_return group by status;
+select month_start, check_name, severity, detail from report.return_check order by month_start;
+select top 6 * from report.monthly_return order by month_start desc;
+go

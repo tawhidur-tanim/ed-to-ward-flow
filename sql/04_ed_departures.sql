@@ -37,7 +37,7 @@ go
 -- attendance_choice stops two attendances using the same visit.
 with visits as (
     select visit_number, patient_mrn, min(stay_start) as visit_start,
-           min(case when ward_name <> 'ED' then stay_start end) as ward_arrival
+           min(case when ward_kind <> 'location' then stay_start end) as ward_arrival
     from core.ward_stay group by visit_number, patient_mrn
 ),
 candidates as (
@@ -53,7 +53,10 @@ update e
 set visit_number = c.visit_number, ward_arrival = c.ward_arrival, first_ward = s.ward_name
 from core.ed_attendance e
 join candidates c on c.attendance_id = e.attendance_id and c.visit_choice = 1 and c.attendance_choice = 1
-outer apply (select top 1 w.ward_name from core.ward_stay w where w.visit_number = c.visit_number and w.ward_name <> 'ED' order by w.stay_start) s;
+outer apply (
+    select top 1 w.ward_name from core.ward_stay w
+    where w.visit_number = c.visit_number and w.ward_kind <> 'location' order by w.stay_start
+) s;
 go
 select count(*) as admitted, count(visit_number) as matched_to_a_ward_visit,
        sum(case when departure > recorded_departure then 1 else 0 end) as departure_moved_later,

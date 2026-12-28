@@ -41,7 +41,7 @@ One row per A&E attendance. `visit_number` matches `ward_stay.visit_number`, and
 | `department_type` | Type 1 is major A&E (adults and children). Type 3 is urgent treatment |
 | `decision_to_admit` | When staff decided the patient needed a bed. Empty if not admitted |
 | `recorded_departure` | Departure time in the A&E system |
-| `ward_arrival` | First arrival on a ward other than A&E, from the ward messages |
+| `ward_arrival` | First arrival on a ward, not counting A&E or the discharge lounge, from the ward messages |
 | `departure` | The later of the two times above. All corrected figures use this |
 
 ### `report.monthly_return`

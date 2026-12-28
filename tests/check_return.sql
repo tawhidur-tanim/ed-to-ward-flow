@@ -38,7 +38,8 @@ select eomonth(e.departure) as month_end,
        count(case when e.department_type = 'Type 3' then 1 end) as type3,
        count(case when e.department_type = 'Type 1' and e.departure > dateadd(hour, 4, e.arrival) then 1 end) as over_4h_type1,
        count(case when e.department_type = 'Type 3' and e.departure > dateadd(hour, 4, e.arrival) then 1 end) as over_4h_type3,
-       count(case when e.departure > dateadd(hour, 4, e.decision_to_admit) and e.departure <= dateadd(hour, 12, e.decision_to_admit) then 1 end) as waits_4_to_12h,
+       count(case when e.departure > dateadd(hour, 4, e.decision_to_admit)
+                   and e.departure <= dateadd(hour, 12, e.decision_to_admit) then 1 end) as waits_4_to_12h,
        count(case when e.departure > dateadd(hour, 12, e.decision_to_admit) then 1 end) as waits_over_12h,
        count(case when e.department_type = 'Type 1' then e.decision_to_admit end) as admissions_type1,
        count(case when e.department_type = 'Type 3' then e.decision_to_admit end) as admissions_type3
@@ -51,9 +52,12 @@ if (select count(*) from #expected) <> 36 or (select count(*) from report.monthl
     throw 51104, 'The return should have 36 months.', 1;
 
 if exists (
-    select month_end, type1, type3, over_4h_type1, over_4h_type3, waits_4_to_12h, waits_over_12h, admissions_type1, admissions_type3 from #expected
+    select month_end, type1, type3, over_4h_type1, over_4h_type3,
+           waits_4_to_12h, waits_over_12h, admissions_type1, admissions_type3
+    from #expected
     except
-    select eomonth(month_start), attendances_type1, attendances_type3, over_4h_type1, over_4h_type3, waits_4_to_12h, waits_over_12h, admissions_type1, admissions_type3
+    select eomonth(month_start), attendances_type1, attendances_type3, over_4h_type1, over_4h_type3,
+           waits_4_to_12h, waits_over_12h, admissions_type1, admissions_type3
     from report.monthly_return
 ) throw 51105, 'The return does not match the attendance records.', 1;
 

@@ -43,7 +43,8 @@ begin
     from report.monthly_return r
     outer apply (
         select avg(1.0 * (p.attendances_type1 + p.attendances_type3)) as usual from report.monthly_return p
-        where p.site_code = r.site_code and p.month_start between dateadd(month, -6, r.month_start) and dateadd(month, -1, r.month_start)
+        where p.site_code = r.site_code
+          and p.month_start between dateadd(month, -6, r.month_start) and dateadd(month, -1, r.month_start)
         having count(*) = 6
     ) h
     cross apply (
@@ -54,23 +55,30 @@ begin
         where departure >= r.month_start and departure < dateadd(month, 1, r.month_start)
     ) s
     cross apply (values
-        ('waits over 4 hours exceed attendances', 'block', concat(r.over_4h_type1, ' of ', r.attendances_type1, ' and ', r.over_4h_type3, ' of ', r.attendances_type3),
+        ('waits over 4 hours exceed attendances', 'block',
+            concat(r.over_4h_type1, ' of ', r.attendances_type1, ' and ', r.over_4h_type3, ' of ', r.attendances_type3),
             case when r.over_4h_type1 > r.attendances_type1 or r.over_4h_type3 > r.attendances_type3 then 1 else 0 end),
-        ('waits for a bed exceed admissions', 'block', concat(r.waits_4_to_12h + r.waits_over_12h, ' waits, ', r.admissions_type1 + r.admissions_type3, ' admissions'),
+        ('waits for a bed exceed admissions', 'block',
+            concat(r.waits_4_to_12h + r.waits_over_12h, ' waits, ', r.admissions_type1 + r.admissions_type3, ' admissions'),
             case when r.waits_4_to_12h + r.waits_over_12h > r.admissions_type1 + r.admissions_type3 then 1 else 0 end),
-        ('return does not match the records', 'block', concat(r.attendances_type1 + r.attendances_type3, ' in the return, ', s.total, ' records'),
+        ('return does not match the records', 'block',
+            concat(r.attendances_type1 + r.attendances_type3, ' in the return, ', s.total, ' records'),
             case when r.attendances_type1 + r.attendances_type3 <> s.total then 1 else 0 end),
         ('departure before arrival', 'block', concat(s.backwards, ' records'), case when s.backwards > 0 then 1 else 0 end),
-        ('attendances far from the last six months', 'warning', concat(r.attendances_type1 + r.attendances_type3, ' against a usual ', cast(h.usual as int)),
+        ('attendances far from the last six months', 'warning',
+            concat(r.attendances_type1 + r.attendances_type3, ' against a usual ', cast(h.usual as int)),
             case when abs(r.attendances_type1 + r.attendances_type3 - h.usual) > 0.15 * h.usual then 1 else 0 end),
-        ('admitted patients with no ward visit', 'warning', concat(s.unmatched, ' of ', s.admitted, ' have only the A&E departure time'),
+        ('admitted patients with no ward visit', 'warning',
+            concat(s.unmatched, ' of ', s.admitted, ' have only the A&E departure time'),
             case when s.unmatched > 0.03 * s.admitted then 1 else 0 end)
     ) c (check_name, severity, detail, failed)
     where r.month_start = @month and c.failed = 1;
 
     update r
-    set status = case when exists (select 1 from report.return_check c where c.month_start = r.month_start and c.site_code = r.site_code and c.severity = 'block')
-                      then 'blocked' else 'ready' end
+    set status = case when exists (
+            select 1 from report.return_check c
+            where c.month_start = r.month_start and c.site_code = r.site_code and c.severity = 'block'
+        ) then 'blocked' else 'ready' end
     from report.monthly_return r where r.month_start = @month;
     commit;
 end

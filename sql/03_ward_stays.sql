@@ -85,7 +85,8 @@ stays as (
     where m.previous_ward is null or m.previous_ward <> m.ward_id
 )
 insert core.ward_stay (visit_number, stay_number, patient_mrn, site_code, ward_id, ward_name, ward_kind, stay_start, stay_end)
-select s.visit_number, s.stay_number, p.patient_mrn, s.site_code, s.ward_id, s.ward_name, s.kind, s.event_time, isnull(s.next_move, s.discharged)
+select s.visit_number, s.stay_number, p.patient_mrn, s.site_code, s.ward_id, s.ward_name, s.kind,
+       s.event_time, isnull(s.next_move, s.discharged)
 from stays s join core.patient_record p on p.recorded_mrn = s.mrn;
 
 create index ix_stay_patient on core.ward_stay (patient_mrn, stay_start) include (ward_kind, ward_name, stay_end);
@@ -102,6 +103,7 @@ where s.stay_end is null
   and (l.last_seen < dateadd(day, -28, (select max(last_seen) from last_message))
        or exists (select 1 from core.ward_stay later where later.patient_mrn = s.patient_mrn and later.stay_start > s.stay_start));
 go
-select count(*) as stays, count(distinct visit_number) as visits, sum(case when stay_end is null then 1 else 0 end) as open_stays,
-       sum(cast(end_estimated as int)) as estimated_ends from core.ward_stay;
+select count(*) as stays, count(distinct visit_number) as visits,
+       sum(case when stay_end is null then 1 else 0 end) as open_stays, sum(cast(end_estimated as int)) as estimated_ends
+from core.ward_stay;
 go

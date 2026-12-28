@@ -134,13 +134,13 @@ create table answers.spells (
     [cancelled] varchar(60) null
 );
 go
-bulk insert staging.ed_attendances from '$(DataFolder)/layer1/ed_attendances.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
-bulk insert staging.ward_events from '$(DataFolder)/layer1/pas_adt_events.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
-bulk insert staging.patients from '$(DataFolder)/layer1/pas_patients.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
-bulk insert staging.wards from '$(DataFolder)/reference/wards.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
-bulk insert staging.ward_names from '$(DataFolder)/derived/ref_ward_names.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
-bulk insert answers.midnight_census from '$(DataFolder)/aggregate/midnight_census.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
-bulk insert answers.known_errors from '$(DataFolder)/answers/mess_log.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
-bulk insert answers.stays from '$(DataFolder)/answers/truth/stays.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
-bulk insert answers.spells from '$(DataFolder)/answers/truth/spells.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
+bulk insert staging.ed_attendances from N'$(DataFolder)/layer1/ed_attendances.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
+bulk insert staging.ward_events from N'$(DataFolder)/layer1/pas_adt_events.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
+bulk insert staging.patients from N'$(DataFolder)/layer1/pas_patients.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
+bulk insert staging.wards from N'$(DataFolder)/reference/wards.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
+bulk insert staging.ward_names from N'$(DataFolder)/derived/ref_ward_names.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
+bulk insert answers.midnight_census from N'$(DataFolder)/aggregate/midnight_census.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
+bulk insert answers.known_errors from N'$(DataFolder)/answers/mess_log.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
+bulk insert answers.stays from N'$(DataFolder)/answers/truth/stays.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
+bulk insert answers.spells from N'$(DataFolder)/answers/truth/spells.csv' with (format = 'CSV', firstrow = 2, rowterminator = '0x0a', tablock);
 go

@@ -57,11 +57,15 @@ live as (
             and ((c.event_type = 'A11' and e.event_type in ('A01', 'A02')) or (c.event_type = 'A13' and e.event_type = 'A03'))
       )
 ),
+-- Some spellings are listed twice, once with a space on the end. SQL Server sees those as equal, so keep one.
+ward_names as (
+    select distinct trim(raw) collate Latin1_General_BIN2 as raw, ward_id, ward_name, kind, site_code from staging.ward_names
+),
 arrivals as (
     select e.visit_number, e.mrn, w.ward_id, w.ward_name, w.kind, w.site_code, e.event_time, e.event_type, e.recorded_time,
            lead(e.event_time) over (partition by e.visit_number order by e.event_time, e.event_type, e.recorded_time) as next_arrival
     from live e
-    join staging.ward_names w on w.raw = e.ward collate Latin1_General_BIN2
+    join ward_names w on w.raw = e.ward collate Latin1_General_BIN2
     where e.event_type in ('A01', 'A02')
 ),
 -- If the next move came within five minutes, assume the first one was a mistake and drop it.

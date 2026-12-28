@@ -16,6 +16,10 @@ update report.monthly_return set waits_over_12h = admissions_type1 + admissions_
 exec report.check_return '2025-08-01';
 declare @waits varchar(10) = (select status from report.monthly_return where month_start = '2025-08-01');
 
+update top (1) core.ed_attendance set arrival = dateadd(day, 1, departure) where departure >= '2025-09-01' and departure < '2025-10-01';
+exec report.check_return '2025-09-01';
+declare @backwards varchar(10) = (select status from report.monthly_return where month_start = '2025-09-01');
+
 exec report.build_return '2030-01-01';
 declare @empty int = (select count(*) from report.return_check where month_start = '2030-01-01' and severity = 'block');
 
@@ -24,6 +28,7 @@ rollback;
 if @too_many <> 'blocked'    throw 51100, 'More breaches than attendances was not blocked.', 1;
 if @missing_row <> 'blocked' throw 51101, 'A return that misses a record was not blocked.', 1;
 if @waits <> 'blocked'       throw 51102, 'More bed waits than admissions was not blocked.', 1;
+if @backwards <> 'blocked'   throw 51106, 'A departure before the arrival was not blocked.', 1;
 if @empty <> 1               throw 51103, 'A month with no data was not blocked.', 1;
 
 -- Work out the totals again from the attendances: month of departure, and waits in seconds.

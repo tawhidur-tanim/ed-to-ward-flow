@@ -15,9 +15,7 @@ with medians as (
 )
 select first_ward, count(*) as patients, cast(max(median_hours) as decimal(5,1)) as median_hours,
        sum(case when hours_waited > 12 then 1 else 0 end) as over_12h,
-       cast(100.0 * sum(case when hours_waited > 12 then 1 else 0 end) / count(*) as decimal(5,1)) as over_12h_pct,
-       cast(100.0 * sum(sum(case when hours_waited > 12 then 1 else 0 end)) over (order by sum(case when hours_waited > 12 then 1 else 0 end) desc, first_ward)
-            / sum(sum(case when hours_waited > 12 then 1 else 0 end)) over () as decimal(5,1)) as running_share_of_over_12h
+       cast(100.0 * sum(case when hours_waited > 12 then 1 else 0 end) / count(*) as decimal(5,1)) as over_12h_pct
 from medians
 group by first_ward
 having count(*) >= 50

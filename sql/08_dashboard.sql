@@ -7,7 +7,7 @@ from report.waiting_times
 where department_type = 'Type 1';
 go
 create or alter view report.dashboard_calendar as
-select distinct month_start, format(month_start, 'MMM yyyy') as month_name,
+select distinct month_start, format(month_start, 'MMM yyyy', 'en-GB') as month_name,
        concat(year(dateadd(month, -3, month_start)), '/', format(dateadd(month, 9, month_start), 'yy')) as financial_year
 from report.dashboard_month;
 go

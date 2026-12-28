@@ -21,7 +21,7 @@ Columns and measures are in the [data dictionary](docs/data-dictionary.md).
 The data comes with the true answers, which only the scripts in `tests/` use. The SQL finds 98.4% of the true ward stays and 99.0% of the midnight bed counts match. Of 4,414 wrong departure times, 4,180 are fixed to within a minute. With all of them fixed, the major A&E four-hour figure would be 60.1%.
 
 - 614 other departures, across both A&E departments, are wrongly recorded just inside four hours. Ward records can't fix those, so the true figure is lower.
-- 140 admitted patients had no matching ward visit and keep their recorded time.
+- 140 admitted patients weren't matched and keep their recorded time. 59 of them reached a ward more than 48 hours after the decision, which the matching doesn't look for, so 829 is a little low. The true number is 857.
 - The list of ward name spellings came with the data.
 
 ## Run it

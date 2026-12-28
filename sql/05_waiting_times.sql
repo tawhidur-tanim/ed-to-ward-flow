@@ -22,12 +22,12 @@ group by department_type, version
 order by department_type, version desc;
 
 -- Type 1 is the major A&E.
-select month_start,
-       cast(100 - 100.0 * sum(case when version = 'recorded' then over_4h end) / sum(case when version = 'recorded' then attendances end) as decimal(5,1)) as recorded_4h_pct,
-       cast(100 - 100.0 * sum(case when version = 'corrected' then over_4h end) / sum(case when version = 'corrected' then attendances end) as decimal(5,1)) as corrected_4h_pct,
-       sum(case when version = 'recorded' then over_12h_from_decision end) as recorded_12h,
-       sum(case when version = 'corrected' then over_12h_from_decision end) as corrected_12h
-from report.waiting_times
-where department_type = 'Type 1'
-group by month_start order by month_start;
+select r.month_start,
+       cast(100 - 100.0 * r.over_4h / r.attendances as decimal(5,1)) as recorded_4h_pct,
+       cast(100 - 100.0 * c.over_4h / c.attendances as decimal(5,1)) as corrected_4h_pct,
+       r.over_12h_from_decision as recorded_12h, c.over_12h_from_decision as corrected_12h
+from report.waiting_times r
+join report.waiting_times c on c.month_start = r.month_start and c.department_type = r.department_type and c.version = 'corrected'
+where r.department_type = 'Type 1' and r.version = 'recorded'
+order by r.month_start;
 go

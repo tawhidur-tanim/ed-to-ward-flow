@@ -10,6 +10,9 @@ $zipPath = Join-Path $data 'sample-csv.zip'
 
 New-Item $data -ItemType Directory -Force | Out-Null
 Invoke-WebRequest "https://raw.githubusercontent.com/ThomUK/synthetic-hospital-data/$commit/data/v3/sample/sample-csv.zip" -OutFile $zipPath -UseBasicParsing
+if ((Get-FileHash $zipPath).Hash -ne '9C8B1DF3D454EA4890D9775A99E371626E79955C7C67D459807F7D797422CF6A') {
+    throw 'The download is damaged. Run this again.'
+}
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)

@@ -1,1 +1,6 @@
 data/
+.env
+*.pbix
+~$*
+.vs/
+.vscode/

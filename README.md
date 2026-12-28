@@ -33,7 +33,7 @@ powershell -ExecutionPolicy Bypass -File get-data.ps1
 powershell -ExecutionPolicy Bypass -File run-all.ps1
 ```
 
-It uses `localhost` and your Windows login. For another server, add `-Server <name>` to the second command.
+It uses `localhost` and your Windows login. For another server, add `-Server <name>` to the second command, but only use one you trust, because the scripts don't check its certificate.
 
 Then open `power-bi/WardFlow.pbip` in Power BI Desktop and refresh. For another server, change the `Server` parameter under Transform data > Edit parameters.
 
